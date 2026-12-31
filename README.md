@@ -71,9 +71,60 @@ Feito com [Lovable](https://lovable.dev): TanStack Start, React, TypeScript e Ta
 O prompt solicitou um web app responsivo de chat em português,
 com dados financeiros fictícios em USD.
 
+A [especificação base](docs/prompt-lovable.md) detalha o cenário e os critérios de aceite. Na revisão do plano, foi solicitado que a entrega fosse um web app acessível pelo navegador, com publicação no Lovable e sincronização com GitHub.
+
 Os ajustes incluíram consultas por conta e por intervalo de datas,
 além de sugestões clicáveis e aviso permanente de dados fictícios.
 
 ## Melhoria escolhida
 
 Consulta de gastos por categoria, conta e período.
+
+## Prática com MCP
+
+O MCP da Pluggy foi consultado para entender a documentação de Items. Um Item representa a conexão de um usuário com uma instituição e pode ter várias contas associadas. O identificador do Item permite relacionar essas contas à conexão. Fonte [Pluggy — Item](https://docs.pluggy.ai/pt/docs/connections/item).
+
+O MCP da Plaid foi usado para gerar acesso ao Sandbox. As consultas de contas e transações foram feitas pela API da Plaid com esse acesso. Os dados do chat publicado permanecem locais e fictícios.
+
+### Configuração no Codex para Windows
+
+Instale o [uv](https://docs.astral.sh/uv/getting-started/installation/) e confira uv --version e Get-Command uvx no PowerShell. Na configuração local ~/.codex/config.toml, adicione os servidores abaixo, adaptando o caminho de uvx se necessário. Não duplique seções existentes.
+
+~~~toml
+[mcp_servers.pluggy]
+url = "https://mcp.pluggy.ai/mcp"
+
+[mcp_servers.plaid]
+command = "uvx"
+args = ["--with", "plaid-python<48", "mcp-server-plaid"]
+env_vars = ["PLAID_CLIENT_ID", "PLAID_SECRET"]
+~~~
+
+Use somente credenciais de Sandbox, fornecidas localmente ao processo do Codex. Nunca publique valores de chaves ou tokens. O limite de versão do SDK foi necessário no teste porque versões mais novas mudaram a organização dos módulos Python. Reinicie o Codex após alterar a configuração.
+
+### Resultado da consulta Sandbox
+
+Exemplos de contas em USD
+
+| Conta | Tipo | Valor corrente |
+| --- | --- | ---: |
+| Plaid Checking | Conta corrente | 110,00 |
+| Plaid Saving | Poupança | 210,00 |
+| Plaid Credit Card | Cartão de crédito | 410,00 |
+
+No período de 01/12/2026 a 31/12/2026 foram consultadas 16 transações. As três maiores categorias de saídas positivas foram
+
+| Categoria | Valor (USD) |
+| --- | ---: |
+| Outros | 7.029,63 |
+| Pagamentos de empréstimos | 2.103,50 |
+| Transferências de saída | 1.000,00 |
+
+O agrupamento usa a categoria principal da Plaid e inclui transferências e pagamentos de empréstimos. Esses valores representam saídas, que podem incluir operações diferentes de compras.
+
+## Evidências
+
+- [Consulta de contas e saídas da Plaid](evidencias/plaid-sandbox.png)
+- [Painel de publicação do Lovable](evidencias/lovable-publicacao.png)
+- [Conversa no aplicativo publicado](evidencias/chat-publicado.png)
+- A consulta da Pluggy usou a ferramenta query do MCP com a pergunta “O que é um Item na Pluggy e como se relaciona com contas e transações?”. A resposta foi conferida com a [documentação oficial](https://docs.pluggy.ai/pt/docs/connections/item).
