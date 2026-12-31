@@ -1,29 +1,63 @@
-# Welcome to your Lovable project
+# Assistente Financeiro Rota
 
-This project was built with [Lovable](https://lovable.dev).
+Web app de chat para uma agência de viagens: o cliente consulta saldo, dívida do cartão e gastos ao planejar uma viagem. Interface em português do Brasil, valores em USD.
 
-## Build with Lovable
+> **Todos os dados são fictícios.** Nenhuma conta real é consultada.
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+## Etapa 1 (implementada)
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- Chat responsivo com cabeçalho, histórico, campo de pergunta e sugestões clicáveis.
+- Dados locais fictícios em `src/lib/finance/data.ts`; sem login, chaves ou integrações.
+- As respostas são calculadas no navegador (`src/lib/finance/assistant.ts`). Nenhuma pergunta é enviada a serviços externos.
+- Consultas: saldo, dívida do cartão, gastos por categoria, por conta e por intervalo de datas.
+- Entradas de dinheiro ficam fora dos totais de gastos.
+- Perguntas fora do período (01/12/2026 a 31/12/2026) ou do escopo recebem orientação, sem valores inventados.
 
-## Development
+### Dados fictícios
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+| Conta | Tipo | Valor |
+| --- | --- | --- |
+| Conta corrente | Saldo disponível | USD 2450,50 |
+| Cartão de crédito | Dívida (valor devido) | USD 320,00 |
+
+| Data | Lançamento | Conta | Valor (USD) |
+| --- | --- | --- | --- |
+| 03/12/2026 | Alimentação | Conta corrente | 45 |
+| 06/12/2026 | Transporte | Cartão | 70 |
+| 09/12/2026 | Viagem | Cartão | 180 |
+| 12/12/2026 | Alimentação | Conta corrente | 55 |
+| 18/12/2026 | Viagem | Cartão | 90 |
+| 22/12/2026 | Transporte | Conta corrente | 30 |
+| 24/12/2026 | Entrada (não é gasto) | Conta corrente | 900 |
+
+### Critérios de aceite
+
+Cobertos por testes em `src/test/assistant.test.ts` (`bun run test`):
+
+1. “Qual é meu saldo?” mostra USD 2450,50 e separa a dívida.
+2. “Gastos por categoria em dezembro” mostra viagem 270, alimentação 100 e transporte 100, total 470 USD.
+3. “Quanto gastei com alimentação?” mostra 100 USD.
+4. “Quanto devo no cartão?” mostra 320 USD de dívida.
+5. Perguntas sem dados recebem orientação sobre o que pode ser consultado.
+
+## Etapa 2 (futura — não implementada)
+
+Esta etapa descreve como o assistente poderia consultar contas reais. **Nada disso existe no código atual.**
+
+1. **Autenticação.** O cliente entra com a própria conta. Cada requisição ao servidor carrega a sessão do cliente, e o servidor confere a identidade antes de qualquer consulta.
+2. **Consentimento.** Antes de conectar uma conta, o cliente vê quais dados serão lidos (saldos e transações, somente leitura), por quanto tempo e para qual finalidade. O consentimento é registrado com data e escopo e pode ser revogado a qualquer momento; ao revogar, o acesso ao provedor é encerrado e os dados guardados são apagados.
+3. **Segredos somente no servidor.** As credenciais do provedor financeiro (chave da API, segredo do cliente, tokens de acesso de cada usuário) ficam no cofre de segredos do servidor. Nunca são enviadas ao navegador nem gravadas no repositório.
+4. **Consulta ao provedor pelo backend.** O navegador chama uma função do servidor (por exemplo “listar saldos” ou “listar transações do período”). O servidor valida a sessão, confere o consentimento vigente, chama o provedor com os segredos e devolve apenas os campos necessários do cliente autenticado.
+5. **Isolamento por cliente.** Cada cliente só enxerga as próprias contas; as regras de acesso são aplicadas no servidor e no banco de dados, não só na interface.
+6. **Mesmo motor de respostas.** O cálculo de totais continua determinístico: as funções de `src/lib/finance` passam a receber as contas e transações vindas do servidor no lugar dos dados locais.
+7. **Cuidados adicionais.** Registro de auditoria dos acessos, moeda informada pelo provedor, tratamento de falhas do provedor sem inventar valores e aviso claro quando os dados estiverem desatualizados.
+
+## Desenvolvimento
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
+bun run test
 ```
 
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+Feito com [Lovable](https://lovable.dev): TanStack Start, React, TypeScript e Tailwind CSS.

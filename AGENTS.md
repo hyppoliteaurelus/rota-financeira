@@ -45,3 +45,8 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- Answers come only from local data in `src/lib/finance` (data, date parsing, assistant); UI in `src/components/chat` only renders `Reply` objects. Why: totals must be computed from data and no question may leave the browser.
+- No backend, sign-in or external calls in stage 1; stage 2 is documented in README only. Why: user decision.
