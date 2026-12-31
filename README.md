@@ -61,3 +61,19 @@ bun run test
 ```
 
 Feito com [Lovable](https://lovable.dev): TanStack Start, React, TypeScript e Tailwind CSS.
+
+## Aplicativo publicado
+
+[Acessar Assistente Financeiro Rota](https://rota-balance-buddy.lovable.app)
+
+## Prompt e ajustes no Lovable
+
+O prompt solicitou um web app responsivo de chat em português,
+com dados financeiros fictícios em USD.
+
+Os ajustes incluíram consultas por conta e por intervalo de datas,
+além de sugestões clicáveis e aviso permanente de dados fictícios.
+
+## Melhoria escolhida
+
+Consulta de gastos por categoria, conta e período.
